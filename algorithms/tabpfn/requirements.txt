@@ -1,0 +1,7 @@
+# Su macchine Windows/Linux senza GPU NVIDIA si può decommentare la riga seguente
+# per installare la build solo CPU di PyTorch:
+# --extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0
+tabpfn==10.5.0
+tabpfn-extensions[unsupervised]==0.7.0
+scikit-learn==1.9.1

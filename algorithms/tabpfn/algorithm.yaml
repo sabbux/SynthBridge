@@ -1,0 +1,80 @@
+name: "TabPFN (Unsupervised)"
+backend: python
+entry: adapter.py
+python_env: tabpfn
+python_version: "3.11"
+authors: ["Francesco Sabetta, Camilla Piceda"]
+reference: "https://doi.org/10.1038/s41586-024-08328-6"
+description:
+  it: |
+    **TabPFN** (Hollmann et al., *Nature* 2025): tabular foundation model basato su
+    *in-context learning* e Transformer 2D. Genera dati sintetici fattorizzando la
+    distribuzione congiunta colonna per colonna (`TabPFNUnsupervisedModel`).
+    Su CPU usare valori contenuti di `n_estimators`, `n_permutations` e `max_context_rows`.
+  en: |
+    **TabPFN** (Hollmann et al., *Nature* 2025): tabular foundation model based on
+    in-context learning and a 2D Transformer. Generates synthetic data by factorising
+    the joint distribution column by column (`TabPFNUnsupervisedModel`).
+    On CPU, keep `n_estimators`, `n_permutations` and `max_context_rows` modest.
+
+params:
+  - name: model_version
+    label: {it: "Versione checkpoint TabPFN", en: "TabPFN checkpoint version"}
+    type: choice
+    choices: [v2, auto]
+    default: v2
+    help:
+      it: "v2 corrisponde esattamente al paper Nature 2025 (pesi aperti); auto usa il default della libreria."
+      en: "v2 matches the Nature 2025 paper (open weights); auto uses the library default."
+
+  - name: temperature
+    label: {it: "Temperatura di campionamento (t)", en: "Sampling temperature (t)"}
+    type: numeric
+    default: 1.0
+    min: 0.05
+    max: 5.0
+    step: 0.05
+    help:
+      it: "Controlla la diversità dei dati generati (più alta = maggiore variabilità)."
+      en: "Controls sample diversity (higher = more variability)."
+
+  - name: n_permutations
+    label: {it: "Numero di permutazioni", en: "Number of permutations"}
+    type: integer
+    default: 1
+    min: 1
+    max: 24
+    help:
+      it: "Permutazioni delle colonne (Janossy Pooling). Più alto = stima migliore ma più lento su CPU."
+      en: "Column permutations (Janossy Pooling). Higher = better quality but slower on CPU."
+
+  - name: n_estimators
+    label: {it: "Membri dell'ensemble", en: "Ensemble members"}
+    type: integer
+    default: 2
+    min: 1
+    max: 16
+    help:
+      it: "Numero di configurazioni di pre-processing mediate da TabPFN."
+      en: "Number of pre-processing configurations averaged by TabPFN."
+
+  - name: max_context_rows
+    label: {it: "Righe massime di contesto", en: "Max context rows"}
+    type: integer
+    default: 1000
+    min: 50
+    max: 10000
+    advanced: true
+    help:
+      it: "Se il dataset supera questa soglia, sottocampiona il contesto passato al modello (evita rallentamenti/OOM su CPU)."
+      en: "Subsamples the input context above this threshold (avoids CPU slowdowns/OOM)."
+
+  - name: device
+    label: {it: "Dispositivo", en: "Device"}
+    type: choice
+    choices: [cpu, auto]
+    default: cpu
+    advanced: true
+    help:
+      it: "cpu forza l'esecuzione su CPU; auto usa MPS/CUDA se disponibili."
+      en: "cpu forces CPU execution; auto uses MPS/CUDA if available."
