@@ -109,17 +109,25 @@ def generate(data: pd.DataFrame, n_rows: int, params: dict, info: dict) -> pd.Da
 
     model = TabPFNUnsupervisedModel(tabpfn_clf=clf, tabpfn_reg=reg)
     model.set_categorical_features(cat_indices)
-    model.fit(X_tensor)
-
-    # 4. Campionamento sintetico colonna per colonna
-    info["progress"](0.35, f"campionamento ({params['n_permutations']} perm., t={params['temperature']})")
-    synth_tensor = model.generate_synthetic_data(
-        n_samples=int(n_rows),
-        t=float(params["temperature"]),
-        n_permutations=int(params["n_permutations"]),
-    )
-    synth_np = synth_tensor.detach().cpu().numpy()
-
+    
+    try:
+      model.fit(X_tensor)
+      # 4. Campionamento sintetico colonna per colonna
+      info["progress"](0.35, f"campionamento ({params['n_permutations']} perm., t={params['temperature']})")
+      synth_tensor = model.generate_synthetic_data(
+          n_samples=int(n_rows),
+          t=float(params["temperature"]),
+          n_permutations=int(params["n_permutations"]),
+      )
+      synth_np = synth_tensor.detach().cpu().numpy()
+    except (MemoryError, RuntimeError) as exc:
+      msg = str(exc).lower()
+      if isinstance(exc, MemoryError) or "out of memory" in msg or "alloc" in msg:
+        raise RuntimeError(
+          f"Memoria esaurita (OOM) su {X_tensor.shape[0]} righe x {X_tensor.shape[1]} colonne"
+          f"(device={device}). Riduci 'max_context_rows' o 'n_estimators'."
+        ) from exc
+      raise
     # 5. Decodifica e ripristino tipi/ordine colonne
     info["progress"](0.9, "decodifica colonne")
     out = pd.DataFrame(index=range(n_rows))

@@ -3,7 +3,7 @@ backend: python
 entry: adapter.py
 python_env: tabpfn
 python_version: "3.11"
-authors: ["Francesco Sabetta, Camilla Piceda"]
+authors: ["Francesco Sabetta", "Camilla Piceda"]
 reference: "https://doi.org/10.1038/s41586-024-08328-6"
 description:
   it: |
@@ -63,7 +63,7 @@ params:
     type: integer
     default: 1000
     min: 50
-    max: 10000
+    max: 50000
     advanced: true
     help:
       it: "Se il dataset supera questa soglia, sottocampiona il contesto passato al modello (evita rallentamenti/OOM su CPU)."
